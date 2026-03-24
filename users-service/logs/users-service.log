@@ -1,0 +1,3 @@
+2026-03-24 07:15:06,801 - app.services.user_service - INFO - Attempting to add user: simpleuser
+2026-03-24 07:36:10,107 | WARNING | app.api.routes.user_routes | Duplicate user creation attempt: simpleuser
+NoneType: None
