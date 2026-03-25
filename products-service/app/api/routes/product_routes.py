@@ -30,13 +30,13 @@ async def add_product(request_data: ProductCreate,
     return new_product
 
 @router.get("/list")
-def list_products(
+async def list_products(
                   product_service: Annotated[ProductService, Depends(get_product_service)],
                   page: int = 1, 
                   limit: int = 10,
                   ):
     
-    return product_service.get_all_products(page=page, limit=limit)
+    return await product_service.get_all_products(page=page, limit=limit)
 
 @router.get("/")
 async def get_products_by_user(owner_user_id: int, 
