@@ -25,7 +25,7 @@ class AuthTokenService:
     def __init__(self, db_session: Session):
         self.db_session = db_session
         self.user_service = UserService(db_session) 
-        self.ACCESS_TOKEN_EXPIRY_MINUTES = 10 
+        self.ACCESS_TOKEN_EXPIRY_MINUTES = 30 
         self.REFRESH_TOKEN_EXPIRY_MINUTES = (7*24*60)
         
         self.credential_exception = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, 

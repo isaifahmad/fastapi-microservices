@@ -4,6 +4,9 @@ from app.db.models.product_model import Products
 from app.services.category_service import CategoryService 
 import logging
 from app.db.models.category_model import Categories
+import json
+from app.core.redis_client import get_redis_client
+from app.core.config import settings
 
 class ProductService:
 
@@ -91,7 +94,7 @@ class ProductService:
             self.db_session.commit()
             self.db_session.refresh(new_product)
             self.logger.info(f"Product '{product_name}' added successfully.")
-
+        
             return new_product     
         
         except Exception as e:
@@ -128,9 +131,22 @@ class ProductService:
             products.append(product_data)
         return products    
 
-    def get_products_by_owner(self, owner_user_id: int, page: int = 1, limit: int = 10):
-        offset = (page - 1) * limit
+    async def get_products_by_owner(self, owner_user_id: int, page: int = 1, limit: int = 10):
+        redis_client = get_redis_client()
 
+        offset = (page - 1) * limit
+        cache_key = f"products:owner:{owner_user_id}:page:{page}:limit:{limit}"
+
+        # Get data from Redis cache first 
+        cached_data = await redis_client.get(cache_key)
+
+
+        if cached_data:
+            self.logger.info(f"Returning cached products for owner_user_id {owner_user_id}: {cache_key}")
+            print(f"[DEBUG] Returning from Redis cache for key: {cache_key}")
+            return json.loads(cached_data)
+
+        self.logger.info(f"Cache miss for key={cache_key}, querying DB")
         rows = (self.db_session.query(Products, Categories.category_name)).filter_by(owner_user_id=owner_user_id).outerjoin(Categories, Products.category_id == Categories.id).offset(offset).limit(limit).all()
 
         products = []
@@ -142,20 +158,40 @@ class ProductService:
                 "owner_user_id": product.owner_user_id,
                 "category_id": product.category_id,
                 "category_name": category_name,
-                "price": product.price,
+                "price": float(product.price) if product.price is not None else None,
                 "product_code": product.product_code,
                 "brand": product.brand,
-                "product_release_date": product.product_release_date,
-                "product_expiry_date": product.product_expiry_date,
+                "product_release_date": str(product.product_release_date) if product.product_release_date else None,
+                "product_expiry_date": str(product.product_expiry_date) if product.product_expiry_date else None,
                 "product_version": product.product_version,
                 "product_description": product.product_description,
                 "is_active": product.is_active,
                 "is_available": product.is_available,
-                "created_at": product.created_at,
-                "updated_at": product.updated_at
+                "created_at": product.created_at.isoformat() if product.created_at else None,
+                "updated_at": product.updated_at.isoformat() if product.updated_at else None    
             }
             products.append(product_data)
+
+
+        # Cache the data in Redis with an expiration time (e.g., 5 minutes)
+        await redis_client.set(
+            cache_key, 
+            json.dumps(products),
+            ex=settings.PRODUCT_CACHE_TTL_SECONDS
+        )
+
+        self.logger.info(f"Cached products for owner_user_id {owner_user_id}: {cache_key} with TTL {settings.PRODUCT_CACHE_TTL_SECONDS} seconds")
+
         return products    
 
+    async def clear_cache_for_product_owner(self, owner_user_id: int):
+        redis_client = get_redis_client()
+        pattern = f"products:owner:{owner_user_id}:*"
+      
+
+        async for key in redis_client.scan_iter(match=pattern):
+            await redis_client.delete(key)
+
+        self.logger.info(f"Cleared Redis cache for owner_user_id {owner_user_id} with pattern {pattern}")
 
         
