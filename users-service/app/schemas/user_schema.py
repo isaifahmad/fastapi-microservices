@@ -20,3 +20,9 @@ class UserList(BaseModel):
     first_name: str | None = None
     last_name: str | None = None
     date_of_birth: date | None = None
+
+class UserPreferenceCreate(BaseModel):
+    email_enabled: bool = True
+    sms_enabled: bool = False
+    whatsapp_enabled: bool = False
+    in_app_enabled: bool = True

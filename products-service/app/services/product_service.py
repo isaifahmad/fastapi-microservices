@@ -121,7 +121,7 @@ class ProductService:
 
         offset = (page - 1) * limit
 
-        cache_key = f"AllProducts:Page:{page}:Limit:{limit}"
+        cache_key = f"all_products:Page:{page}:Limit:{limit}"
 
         cached_data = await redis_client.get(cache_key)
 

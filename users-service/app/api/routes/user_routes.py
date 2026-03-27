@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status, Depends
-from app.schemas.user_schema import UserCreate, UserUpdate, UserList
+from app.schemas.user_schema import UserCreate, UserPreferenceCreate, UserUpdate, UserList
 from app.db.models.user_model import UserIdentity
+from app.services.user_pref_service import UserPreferenceService
 from app.services.user_service import UserService
 from app.services.auth_token_service import AuthTokenService, oauth2_scheme
 from typing import Annotated
@@ -17,6 +18,9 @@ logger = logging.getLogger(__name__)
 #Dependency injection for securing Database session 
 def get_user_service(db_session: Annotated[Session, Depends(get_db_session)]) -> UserService:
     return UserService(db_session)
+
+def get_user_preferences_service(db_session: Annotated[Session, Depends(get_db_session)]) -> UserPreferenceService:
+    return UserPreferenceService(db_session)
 
 def get_auth_service(db_session: Annotated[Session, Depends(get_db_session)]): 
     return AuthTokenService(db_session)
@@ -65,3 +69,14 @@ async def get_my_products(user_service: Annotated[UserService, Depends(get_user_
                     logged_in_user: Annotated[UserIdentity, Depends(check_user_authenticated)]):
 
     return await user_service.get_user_products(user_id=logged_in_user.id)
+
+@router.post("/preferences/set")
+def set_preferences(preferences: UserPreferenceCreate,
+                    user_preferences_service: Annotated[UserPreferenceService, Depends(get_user_preferences_service)],
+                    logged_in_user: Annotated[UserIdentity, Depends(check_user_authenticated)]):
+    return user_preferences_service.set_user_preferences(user_id=logged_in_user.id, preferences=preferences)
+
+@router.get("/preferences/get")
+async def get_preferences(user_preferences_service: Annotated[UserPreferenceService, Depends(get_user_preferences_service)],
+                    logged_in_user: Annotated[UserIdentity, Depends(check_user_authenticated)]):
+    return await user_preferences_service.get_user_preferences(user_id=logged_in_user.id)

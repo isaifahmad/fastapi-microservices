@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.db.session import db_engine, get_db_session
 from typing import Annotated
 from app.core.logging_config import setup_logging
+from app.core.redis_client import redis_manager
 
 setup_logging()
 
@@ -13,7 +14,13 @@ setup_logging()
 async def lifespan(app: FastAPI):
     with db_engine.connect() as con:
         con.execute(text("SELECT 1"))
-    yield 
+    
+    await redis_manager.connect_redis()
+
+    try:
+        yield 
+    finally:
+        await redis_manager.disconnect_redis() 
 
 app = FastAPI(title="User Service", 
               lifespan=lifespan, 

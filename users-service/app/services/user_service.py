@@ -11,6 +11,7 @@ import logging
 import httpx
 from app.core.config import PRODUCT_SERVICE_BASE_URL
 
+
 class UserService:
 
     db_session: Session

@@ -1,0 +1,7 @@
+2026-03-27 06:42:46,109 | INFO | app.services.user_pref_service | No preferences found for user: 6
+2026-03-27 06:45:06,006 | INFO | app.services.user_pref_service | No preferences found for user: 6
+2026-03-27 06:48:18,409 | INFO | app.services.user_pref_service | No preferences found for user: 6
+2026-03-27 06:50:49,255 | INFO | app.services.user_pref_service | No preferences found for user: 7
+2026-03-27 11:14:24,818 | INFO | app.services.user_pref_service | Cache[{cache_key}] hit for user preferences: 6
+2026-03-27 11:17:19,879 | INFO | app.services.user_pref_service | Cache[{cache_key}] miss for user preferences: 6. Caching result.
+2026-03-27 11:19:57,396 | INFO | app.services.user_pref_service | Cache[{cache_key}] hit for user preferences: 6

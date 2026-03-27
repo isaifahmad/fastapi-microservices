@@ -16,3 +16,15 @@ class UserIdentity(ORM_BASE):
     activate_status = Column(Boolean, default=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+class UserPreferences(ORM_BASE):
+    __tablename__ = "user_preferences"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, nullable=False)
+    email_enabled = Column(Boolean, default=True)
+    sms_enabled = Column(Boolean, default=False)   
+    whatsapp_enabled = Column(Boolean, default=False) 
+    in_app_enabled = Column(Boolean, default=True)
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
